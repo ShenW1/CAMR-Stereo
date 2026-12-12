@@ -1,8 +1,8 @@
 # CAMS-FGEAR 双目立体匹配
 
-CAMS-FGEAR 基于 CGI-Stereo，从校正后的左右图像预测以像素为单位的稠密视差。项目包含 CGI-Stereo 基线、Scene Flow 预训练、KITTI 微调，以及在 KITTI、Middlebury、ETH3D 和自定义 Fire Stereo 数据上的本地评估脚本。
+CAMR-Stereo 基于 CGI-Stereo，从校正后的左右图像预测以像素为单位的稠密视差。项目包含 CGI-Stereo 基线、Scene Flow 预训练、KITTI 微调，以及在 KITTI、Middlebury、ETH3D 和自定义 Fire Stereo 数据上的本地评估脚本。
 
-![CAMS-FGEAR 模型架构](./figs/arch.png)
+![CAMR-Stereo 模型架构](./figs/arch.png)
 
 - **CAMS** 使用坐标注意力和多尺度卷积，将图像上下文与匹配代价体中的几何特征融合。[模块结构图](./figs/CAMS.png)
 - **FGEAR** 利用初始视差将右图重投影到左视角，并结合重建误差与多尺度特征预测视差残差。[模块结构图](./figs/FGEAR.png)
@@ -20,13 +20,13 @@ python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
 
 ### 模型注册
 
-当前源码将模型类定义为 `CAMS_FGEAR`，但 [models/__init__.py](./models/__init__.py) 尝试导入 `CA_MA_GEEP`，直接运行会遇到导入错误。运行下方命令前，将该文件的模型导入改为以下写法，并保留注册表中的 `"CA_MA_GEEP": CAMS_FGEAR`。
+当前源码将模型类定义为 `CAMS_FGEAR`，但 [models/__init__.py](./models/__init__.py) 尝试导入 `CAMS_FGEAR`，直接运行会遇到导入错误。运行下方命令前，将该文件的模型导入改为以下写法，并保留注册表中的 `"CAMS_FGEAR": CAMS_FGEAR`。
 
 ```python
 from .CAMS_FGEAR import CAMS_FGEAR
 ```
 
-训练与评估命令使用 `--model CA_MA_GEEP` 选择 CAMS-FGEAR。运行基线时，使用 `--model CGI_Stereo` 并选择相应的权重。
+训练与评估命令使用 `--model CAMS_FGEAR` 选择 CAMS-FGEAR。运行基线时，使用 `--model CGI_Stereo` 并选择相应的权重。
 
 ## 数据准备
 
@@ -58,7 +58,7 @@ from .CAMS_FGEAR import CAMS_FGEAR
 ### 1. Scene Flow 预训练
 
 ```bash
-python train_sceneflow.py --model CA_MA_GEEP \
+python train_sceneflow.py --model CAMS_FGEAR \
   --datapath /path/to/SceneFlow \
   --trainlist ./filenames/sceneflow_train.txt \
   --testlist ./filenames/sceneflow_test.txt \
@@ -69,7 +69,7 @@ python train_sceneflow.py --model CA_MA_GEEP \
 如需按项目中的两阶段流程训练，在进入 KITTI 微调前，用第一阶段的权重初始化第二阶段。
 
 ```bash
-python train_sceneflow.py --model CA_MA_GEEP \
+python train_sceneflow.py --model CAMS_FGEAR \
   --datapath /path/to/SceneFlow \
   --epochs 20 --batch_size 4 --test_batch_size 4 \
   --loadckpt ./exp/sceneflow/first/checkpoint_000019.ckpt \
@@ -81,7 +81,7 @@ python train_sceneflow.py --model CA_MA_GEEP \
 `--datapath_12` 和 `--datapath_15` 分别指向两个数据集中包含 `training/` 的目录。只运行了一轮 Scene Flow 预训练时，将下面的权重路径改为 `./exp/sceneflow/first/checkpoint_000019.ckpt`。
 
 ```bash
-python train_kitti.py --model CA_MA_GEEP \
+python train_kitti.py --model CAMS_FGEAR \
   --datapath_12 /path/to/KITTI2012 \
   --datapath_15 /path/to/KITTI2015 \
   --trainlist ./filenames/kitti12_15_all.txt \
@@ -101,20 +101,20 @@ python train_kitti.py --model CA_MA_GEEP \
 
 ```bash
 # KITTI 2015。评估 KITTI 2012 时，使用 --kitti 2012 并替换数据路径。
-python test_kitti.py --model CA_MA_GEEP --kitti 2015 \
+python test_kitti.py --model CAMS_FGEAR --kitti 2015 \
   --datapath /path/to/KITTI2015/training \
   --loadckpt /path/to/kitti.ckpt --savepath ./demo/kitti2015
 
 # Middlebury v3 半分辨率
-python test_mid.py --model CA_MA_GEEP --resolution H \
+python test_mid.py --model CAMS_FGEAR --resolution H \
   --datapath /path/to/Middlebury --loadckpt /path/to/sceneflow.ckpt
 
 # ETH3D 低分辨率双视图
-python test_eth3d.py --model CA_MA_GEEP \
+python test_eth3d.py --model CAMS_FGEAR \
   --datapath /path/to/ETH3D --loadckpt /path/to/sceneflow.ckpt
 
 # Fire Stereo
-python test_fire.py --model CA_MA_GEEP \
+python test_fire.py --model CAMS_FGEAR \
   --limg_path /path/to/fire/left --rimg_path /path/to/fire/right \
   --disp_gt_path /path/to/fire/disparity \
   --loadckpt /path/to/sceneflow.ckpt --savepath ./demo/fire
