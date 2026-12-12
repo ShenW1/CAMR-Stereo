@@ -34,6 +34,10 @@ Replace `/path/to/...` in the examples with your local paths. Obtain the dataset
 | Middlebury v3 | Middlebury Stereo Evaluation, Daniel Scharstein and Heiko Hirschmüller | For the default half-resolution evaluation, download `MiddEval3-data-H.zip` and `MiddEval3-GT0-H.zip`. | [Middlebury Stereo Evaluation v3](https://vision.middlebury.edu/stereo/submit3/) |
 | ETH3D | ETH3D Benchmark | Under **Low-res two-view → Training data**, download the images and ground truth. | [ETH3D datasets](https://www.eth3d.net/datasets) |
 
+### Fire Stereo Dataset
+
+Fire Stereo is a custom stereo dataset of flames used for evaluation in this repository. [Download Fire Stereo from Quark Drive](https://pan.quark.cn/s/07fc75eb24b8)
+
 ### Directory Layout
 
 | Dataset | Expected layout |
